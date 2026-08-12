@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Sol - POC</title>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 91%;
+      max-width: 500px;
+
+      background: white;
+
+      border-radius: 24px;
+
+      padding: 30px;
+
+      text-align: center;
+
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      font-size: 42px;
+      margin: 0 0 5px 0;
+    }
+
+    .subtitle {
+      color: #777;
+      margin-bottom: 30px;
+    }
+
+    .mic {
+      width: 120px;
+      height: 120px;
+
+      border-radius: 50%;
+
+      border: none;
+
+      font-size: 50px;
+
+      cursor: pointer;
+
+      background: #eeeeee;
+
+      transition: 0.2s;
+    }
+
+    .mic:hover {
+      transform: scale(1.05);
+    }
+
+    .mic.listening {
+      transform: scale(1.12);
+      background: #dddddd;
+    }
+
+    .status {
+      margin-top: 20px;
+
+      color: #666;
+
+      font-size: 15px;
+    }
+
+    .conversation {
+      margin-top: 30px;
+
+      text-align: left;
+
+      max-height: 350px;
+
+      overflow-y: auto;
+    }
+
+    .message {
+      padding: 12px 15px;
+
+      margin: 8px 0;
+
+      border-radius: 15px;
+
+      line-height: 1.4;
+    }
+
+    .user {
+      background: #eeeeee;
+    }
+
+    .sol {
+      background: #e8f0fe;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>☀️ Sol</h1>
+
+    <div class="subtitle">
+      Assistente da Padaria
+    </div>
+
+    <button
+      id="mic"
+      class="mic"
+      type="button"
+    >
+      🎙️
+    </button>
+
+    <div
+      id="status"
+      class="status"
+    >
+      Toque no microfone para falar
+    </div>
+
+    <div
+      id="conversation"
+      class="conversation"
+    >
+    </div>
+
+  </div>
+
+
+  <script>
+
+    /*
+     * ==========================================
+     * CONFIGURAÇÃO
+     * ==========================================
+     */
+
+    const micButton =
+      document.getElementById("mic");
+
+    const statusText =
+      document.getElementById("status");
+
+    const conversation =
+      document.getElementById("conversation");
+
+
+    /*
+     * ==========================================
+     * RECONHECIMENTO DE VOZ
+     * ==========================================
+     */
+
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+
+    if (!SpeechRecognition) {
+
+      statusText.innerText =
+        "Seu navegador não suporta reconhecimento de voz.";
+
+    } else {
+
+      const recognition =
+        new SpeechRecognition();
+
+      recognition.lang = "pt-BR";
+
+      recognition.continuous = false;
+
+      recognition.interimResults = false;
+
+
+      /*
+       * ========================================
+       * BOTÃO DO MICROFONE
+       * ========================================
+       */
+
+      micButton.addEventListener(
+        "click",
+        () => {
+
+          try {
+
+            recognition.start();
+
+            micButton.classList.add(
+              "listening"
+            );
+
+            statusText.innerText =
+              "Estou ouvindo...";
+
+          } catch (error) {
+
+            console.log(error);
+
+          }
+
+        }
+      );
+
+
+      /*
+       * ========================================
+       * RESULTADO DO ÁUDIO
+       * ========================================
+       */
+
+      recognition.onresult =
+        (event) => {
+
+          const text =
+            event
+              .results[0][0]
+              .transcript;
+
+          console.log(
+            "Funcionário:",
+            text
+          );
+
+          addMessage(
+            "Você",
+            text,
+            "user"
+          );
+
+          responder(text);
+
+        };
+
+
+      /*
+       * ========================================
+       * FINAL DO RECONHECIMENTO
+       * ========================================
+       */
+
+      recognition.onend =
+        () => {
+
+          micButton.classList.remove(
+            "listening"
+          );
+
+          statusText.innerText =
+            "Toque no microfone para falar";
+
+        };
+
+
+      /*
+       * ========================================
+       * ERROS
+       * ========================================
+       */
+
+      recognition.onerror =
+        (event) => {
+
+          console.log(
+            "Erro:",
+            event.error
+          );
+
+          statusText.innerText =
+            "Não consegui ouvir. Tente novamente.";
+
+          micButton.classList.remove(
+            "listening"
+          );
+
+        };
+
+    }
+
+
+    /*
+     * ==========================================
+     * SOL - PRIMEIRA VERSÃO
+     *
+     * Por enquanto NÃO existe IA.
+     *
+     * Estamos apenas simulando o comportamento
+     * para validar a experiência de voz.
+     * ==========================================
+     */
+
+    function responder(text) {
+
+      const texto =
+        text.toLowerCase();
+
+
+      let resposta =
+        "Beleza. Pode continuar me contando o que você está fazendo.";
+
+
+      /*
+       * PREPARO
+       */
+
+      if (
+        texto.includes("pão") ||
+        texto.includes("pao")
+      ) {
+
+        resposta =
+          "Beleza. Vamos registrar o preparo do pão francês. O que você colocou primeiro?";
+
+      }
+
+
+      /*
+       * FARINHA
+       */
+
+      else if (
+        texto.includes("farinha")
+      ) {
+
+        resposta =
+          "Quanto de farinha você colocou?";
+
+      }
+
+
+      /*
+       * ÁGUA
+       */
+
+      else if (
+        texto.includes("água") ||
+        texto.includes("agua")
+      ) {
+
+        resposta =
+          "Quanto de água você colocou?";
+
+      }
+
+
+      /*
+       * RESPOSTA DA SOL
+       */
+
+      addMessage(
+        "Sol",
+        resposta,
+        "sol"
+      );
+
+
+      /*
+       * FALAR
+       */
+
+      falar(resposta);
+
+    }
+
+
+    /*
+     * ==========================================
+     * TEXT TO SPEECH
+     * ==========================================
+     */
+
+    function falar(texto) {
+
+      const speech =
+        new SpeechSynthesisUtterance(
+          texto
+        );
+
+      speech.lang = "pt-BR";
+
+      speech.rate = 1;
+
+      speech.pitch = 1;
+
+
+      window.speechSynthesis.cancel();
+
+      window.speechSynthesis.speak(
+        speech
+      );
+
+    }
+
+
+    /*
+     * ==========================================
+     * ADICIONAR MENSAGEM NA TELA
+     * ==========================================
+     */
+
+    function addMessage(
+      nome,
+      texto,
+      tipo
+    ) {
+
+      const message =
+        document.createElement(
+          "div"
+        );
+
+
+      message.className =
+        "message " + tipo;
+
+
+      const nomeElement =
+        document.createElement(
+          "strong"
+        );
+
+      nomeElement.innerText =
+        nome + ": ";
+
+
+      const textoElement =
+        document.createElement(
+          "span"
+        );
+
+      textoElement.innerText =
+        texto;
+
+
+      message.appendChild(
+        nomeElement
+      );
+
+      message.appendChild(
+        textoElement
+      );
+
+
+      conversation.appendChild(
+        message
+      );
+
+
+      conversation.scrollTop =
+        conversation.scrollHeight;
+
+    }
+
+  </script>
+
+</body>
+
+</html>

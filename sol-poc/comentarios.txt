@@ -1,0 +1,7 @@
+npm run dev
+
+
+curl -X POST http://localhost:3000/api/sol \
+-H "Content-Type: application/json" \
+-d '{"message":"Vou fazer pão francês. Já coloquei 25 quilos de farinha."}'
+
